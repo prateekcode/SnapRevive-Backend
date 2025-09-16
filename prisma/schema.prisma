@@ -1,0 +1,57 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  anonymousId String   @unique @map("anonymous_id")
+  credits     Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  restorationJobs   RestorationJob[]
+  creditTransactions CreditTransaction[]
+
+  @@map("users")
+}
+
+model RestorationJob {
+  id                String            @id @default(cuid())
+  userId            String            @map("user_id")
+  originalImageUrl  String            @map("original_image_url")
+  restoredImageUrl  String?           @map("restored_image_url")
+  status            String            @default("PENDING")
+  creditsUsed       Int               @map("credits_used")
+  falJobId          String?           @map("fal_job_id")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("restoration_jobs")
+}
+
+model CreditTransaction {
+  id                     String          @id @default(cuid())
+  userId                 String          @map("user_id")
+  amount                 Int
+  type                   String
+  description            String
+  revenueCatTransactionId String?        @map("revenuecat_transaction_id")
+  createdAt              DateTime        @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("credit_transactions")
+}
